@@ -1,35 +1,41 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ShieldCheck, Sun } from "lucide-react";
+import { LogOut, ShieldCheck, Sun, UserCircle2 } from "lucide-react";
+import type { AuthUser } from "@/lib/auth";
 
-const NAV_ITEMS = [
-  { href: "/", label: "Marketplace" },
-  { href: "/requirements", label: "Post Requirements" },
-  { href: "/orders", label: "My Orders" },
-  { href: "/sellers", label: "Certified Sellers" },
-  { href: "/seller", label: "Seller Portal" },
-  { href: "/admin", label: "Admin" },
+const ALL_NAV_ITEMS = [
+  { href: "/", label: "Marketplace", roles: ["guest", "buyer", "seller", "admin"] },
+  { href: "/requirements", label: "Post Requirements", roles: ["guest", "buyer", "admin"] },
+  { href: "/orders", label: "My Orders", roles: ["buyer", "admin"] },
+  { href: "/sellers", label: "Certified Sellers", roles: ["guest", "buyer", "seller", "admin"] },
+  { href: "/seller", label: "Seller Portal", roles: ["seller", "admin"] },
+  { href: "/admin", label: "Admin", roles: ["admin"] },
 ];
 
-type Role = "Buyer" | "Seller" | "Admin";
-
-function getActiveRole(pathname: string): Role {
-  if (pathname.startsWith("/admin")) return "Admin";
-  if (pathname.startsWith("/seller") && !pathname.startsWith("/sellers")) return "Seller";
-  return "Buyer";
+interface HeaderProps {
+  currentUser: AuthUser | null;
 }
 
-export function Header() {
+export function Header({ currentUser }: HeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const activeRole = getActiveRole(pathname);
+  const [loggingOut, setLoggingOut] = useState(false);
 
-  const handleRoleSwitch = (role: Role) => {
-    if (role === "Buyer") router.push("/");
-    if (role === "Seller") router.push("/seller");
-    if (role === "Admin") router.push("/admin");
+  const activeRole = currentUser?.role ?? "guest";
+  const navItems = ALL_NAV_ITEMS.filter((item) => item.roles.includes(activeRole));
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      router.push("/");
+      router.refresh();
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   return (
@@ -45,7 +51,7 @@ export function Header() {
         </Link>
 
         <nav className="hidden md:flex items-center gap-6 h-full">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const isActive =
               item.href === "/"
                 ? pathname === "/" || pathname.startsWith("/systems")
@@ -68,34 +74,59 @@ export function Header() {
           })}
         </nav>
 
-        <div
-          className="inline-flex items-center p-1 rounded-full bg-[#F1F5F9] border border-[#E2E8F0] shrink-0"
-          role="group"
-          aria-label="Demo role switcher"
-        >
-          {(["Buyer", "Seller", "Admin"] as const).map((role) => {
-            const selected = activeRole === role;
-            return (
+        {/* Real Auth Controls */}
+        <div className="flex items-center gap-2 shrink-0">
+          {currentUser ? (
+            <>
+              <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F1F5F9] border border-[#E2E8F0]">
+                <UserCircle2 className="w-4 h-4 text-[#475569]" />
+                <span className="text-xs font-semibold text-[#0F172A] max-w-[130px] truncate">
+                  {currentUser.full_name}
+                </span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                    currentUser.role === "admin"
+                      ? "bg-[#FEF2F2] text-[#DC2626]"
+                      : currentUser.role === "seller"
+                        ? "bg-[#ECFDF5] text-[#005137]"
+                        : "bg-[#FEF3C7] text-[#92400E]"
+                  }`}
+                >
+                  {currentUser.role}
+                </span>
+              </div>
               <button
-                key={role}
                 type="button"
-                onClick={() => handleRoleSwitch(role)}
-                className={`px-3 py-1 rounded-full text-xs font-semibold transition-all duration-150 cursor-pointer ${
-                  selected
-                    ? "bg-white text-[#0F172A] shadow-xs"
-                    : "text-[#475569] hover:text-[#0F172A]"
-                }`}
+                disabled={loggingOut}
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E2E8F0] hover:bg-[#F8FAFC] text-xs font-semibold text-[#475569] hover:text-[#0F172A] cursor-pointer"
               >
-                {role}
+                <LogOut className="w-3.5 h-3.5" />
+                <span>{loggingOut ? "..." : "Log Out"}</span>
               </button>
-            );
-          })}
+            </>
+          ) : (
+            <>
+              <Link
+                href="/auth/login"
+                className="px-3.5 py-1.5 rounded-lg border border-[#E2E8F0] hover:bg-[#F8FAFC] text-xs font-semibold text-[#0F172A]"
+              >
+                Log In
+              </Link>
+              <Link
+                href="/auth/signup"
+                className="px-3.5 py-1.5 rounded-lg bg-[#F59E0B] hover:bg-[#D97706] text-xs font-semibold text-[#0F172A]"
+              >
+                Sign Up
+              </Link>
+            </>
+          )}
         </div>
       </div>
 
       {/* Mobile quick nav */}
       <div className="md:hidden border-t border-[#E2E8F0] px-4 py-2 flex items-center gap-4 overflow-x-auto bg-white">
-        {NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const isActive =
             item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
           return (

@@ -133,7 +133,7 @@ export function SellerPortalView({
 
   const handleOrderMilestone = async (
     orderId: number,
-    action: "schedule_visit" | "verify_hardware"
+    action: "schedule_visit" | "verify_hardware" | "complete_installation"
   ) => {
     setBusy(true);
     setFeedback(null);
@@ -146,11 +146,13 @@ export function SellerPortalView({
               technicianName: techName,
               technicianCnicLast4: techCnic,
             }
-          : {
-              action,
-              panelSerialNo: panelSerial,
-              inverterSerialNo: inverterSerial,
-            };
+          : action === "verify_hardware"
+            ? {
+                action,
+                panelSerialNo: panelSerial,
+                inverterSerialNo: inverterSerial,
+              }
+            : { action };
 
       const res = await fetch(`/api/orders/${orderId}`, {
         method: "PATCH",
@@ -171,8 +173,10 @@ export function SellerPortalView({
         type: "success",
         text:
           action === "schedule_visit"
-            ? "CNIC-verified technician home visit scheduled!"
-            : "Panel & Inverter serials verified! Milestone 1 (50%) released from escrow.",
+            ? "Step 2 Done: CNIC-verified technician visit scheduled!"
+            : action === "verify_hardware"
+              ? "Step 3 Done: Panel & Inverter serials verified and Milestone 1 (50%) released!"
+              : "Step 4 Done: Installation marked complete! Buyer can now Confirm Handover (Step 5).",
       });
     } finally {
       setBusy(false);
@@ -694,11 +698,10 @@ export function SellerPortalView({
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#F59E0B] hover:bg-[#D97706] text-[#0F172A] text-xs font-semibold cursor-pointer"
                   >
                     <Wrench className="w-3.5 h-3.5" />
-                    Dispatch CNIC Technician
+                    Step 2: Dispatch CNIC Technician
                   </button>
                 )}
-                {(order.status === "site_visit_scheduled" ||
-                  order.status === "escrow_funded") && (
+                {order.status === "site_visit_scheduled" && (
                   <button
                     type="button"
                     disabled={busy}
@@ -706,8 +709,26 @@ export function SellerPortalView({
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#006C4A] hover:bg-[#005137] text-white text-xs font-semibold cursor-pointer"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    Log Serials &amp; Release Milestone 1 (50%)
+                    Step 3: Log Serials &amp; Release Milestone 1 (50%)
                   </button>
+                )}
+                {order.status === "hardware_verified" && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      handleOrderMilestone(order.id, "complete_installation")
+                    }
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Step 4: Mark Installation Complete
+                  </button>
+                )}
+                {order.status === "inspection_pending" && (
+                  <span className="px-3 py-1.5 rounded-lg bg-[#ECFDF5] text-[#005137] text-xs font-semibold">
+                    Awaiting Buyer Handover (Step 5)
+                  </span>
                 )}
               </div>
             </article>

@@ -110,10 +110,31 @@ describe("SolarBazaar domain validation & workflow rules (TDD)", () => {
     ).toBe(true);
   });
 
-  it("enforces milestone escrow rules (requires CNIC for visit & serials for Milestone 1)", () => {
+  it("enforces strict sequential 5-step milestone progression (no skipping steps)", () => {
+    // Cannot jump directly from Step 1 (escrow_funded) to Step 5 (confirm_handover)
     expect(() =>
       evaluateMilestoneTransition({
         currentStatus: "escrow_funded",
+        currentEscrowStatus: "funded",
+        action: "confirm_handover",
+      })
+    ).toThrowError(/step|inspection|before/i);
+
+    // Step 1 -> Step 2: schedule CNIC technician visit
+    const step2 = evaluateMilestoneTransition({
+      currentStatus: "escrow_funded",
+      currentEscrowStatus: "funded",
+      action: "schedule_visit",
+      visitDate: "2026-12-27",
+      technicianName: "Engr. Salman",
+      technicianCnicLast4: "4821",
+    });
+    expect(step2.nextStatus).toBe("site_visit_scheduled");
+
+    // Step 2 -> Step 3: requires serial numbers
+    expect(() =>
+      evaluateMilestoneTransition({
+        currentStatus: "site_visit_scheduled",
         currentEscrowStatus: "funded",
         action: "verify_hardware",
         panelSerialNo: "",
@@ -121,16 +142,34 @@ describe("SolarBazaar domain validation & workflow rules (TDD)", () => {
       })
     ).toThrowError(/serial/i);
 
-    const m1 = evaluateMilestoneTransition({
+    const step3 = evaluateMilestoneTransition({
       currentStatus: "site_visit_scheduled",
       currentEscrowStatus: "funded",
       action: "verify_hardware",
       panelSerialNo: "LNG-2026-001",
       inverterSerialNo: "INV-2026-999",
     });
-    expect(m1.nextStatus).toBe("inspection_pending");
-    expect(m1.nextEscrowStatus).toBe("milestone_1_released");
+    expect(step3.nextStatus).toBe("hardware_verified");
+    expect(step3.nextEscrowStatus).toBe("milestone_1_released");
 
+    // Step 3 -> Step 4: complete installation -> inspection_pending
+    const step4 = evaluateMilestoneTransition({
+      currentStatus: "hardware_verified",
+      currentEscrowStatus: "milestone_1_released",
+      action: "complete_installation",
+    });
+    expect(step4.nextStatus).toBe("inspection_pending");
+
+    // Step 4 -> Step 5: buyer confirms handover -> completed & 100% released
+    const step5 = evaluateMilestoneTransition({
+      currentStatus: "inspection_pending",
+      currentEscrowStatus: "milestone_1_released",
+      action: "confirm_handover",
+    });
+    expect(step5.nextStatus).toBe("completed");
+    expect(step5.nextEscrowStatus).toBe("released");
+
+    // Frozen escrow always blocks transitions
     expect(() =>
       evaluateMilestoneTransition({
         currentStatus: "disputed",

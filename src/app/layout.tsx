@@ -3,6 +3,7 @@ import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { getCurrentUser } from "@/lib/auth-server";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -28,18 +29,20 @@ export const metadata: Metadata = {
     "Compare turnkey residential and commercial solar power plants from PEC/AEDB-certified Karachi installers with milestone escrow and theft/mismanagement protection.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const currentUser = await getCurrentUser();
+
   return (
     <html
       lang="en"
       className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
-        <Header />
+        <Header currentUser={currentUser} />
         <main className="flex-1">{children}</main>
         <Footer />
       </body>

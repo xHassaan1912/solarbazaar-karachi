@@ -2,8 +2,9 @@ import { describe, test } from "vitest";
 import { render } from "vitest-browser-react";
 import { takeSnapshot } from "@uiverify/vitest";
 import { MarketplaceView } from "@/features/marketplace";
-import { OrdersTrackerView } from "@/features/orders";
+import { OrdersTrackerView, SystemCheckoutView } from "@/features/orders";
 import { AdminDashboardView } from "@/features/admin";
+import SignupPage from "@/app/auth/signup/page";
 import type {
   OrderWithDetails,
   SolarSystemWithSeller,
@@ -110,6 +111,23 @@ describe("SolarBazaar Karachi visual captures", () => {
   test("Marketplace Home", async () => {
     await render(<MarketplaceView initialSystems={fixtureSystems} />);
     await takeSnapshot("marketplace-home");
+  });
+
+  test("System Detail & Escrow Checkout", async () => {
+    await render(
+      <SystemCheckoutView
+        system={fixtureSystems[0]}
+        reviews={[]}
+        defaultBuyerName="Ahsan Raza"
+        defaultBuyerPhone="0300-5192044"
+      />
+    );
+    await takeSnapshot("system-checkout");
+  });
+
+  test("Role-Based Sign Up (Buyer vs Seller)", async () => {
+    await render(<SignupPage />);
+    await takeSnapshot("auth-signup");
   });
 
   test("Managed Order & Escrow Protection", async () => {

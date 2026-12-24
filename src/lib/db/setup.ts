@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { getSql } from "@/lib/db/client";
 import { seedDatabase } from "@/lib/db/seed";
+import { ensureDefaultUsersSeeded } from "@/lib/auth-server";
 
 // Also load .env.local if present
 import dotenv from "dotenv";
@@ -25,7 +26,8 @@ async function main() {
   console.log("Schema applied successfully.");
 
   const result = await seedDatabase();
-  console.log("Seed result:", result);
+  const seededUsers = await ensureDefaultUsersSeeded();
+  console.log("Seed result:", { ...result, seededUsers });
 }
 
 main().catch((err) => {

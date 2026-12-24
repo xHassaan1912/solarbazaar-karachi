@@ -19,9 +19,16 @@ import { getSystemImagePath } from "@/features/marketplace";
 interface SystemCheckoutViewProps {
   system: SolarSystemWithSeller;
   reviews: ReviewRecord[];
+  defaultBuyerName?: string;
+  defaultBuyerPhone?: string;
 }
 
-export function SystemCheckoutView({ system, reviews }: SystemCheckoutViewProps) {
+export function SystemCheckoutView({
+  system,
+  reviews,
+  defaultBuyerName = "",
+  defaultBuyerPhone = "",
+}: SystemCheckoutViewProps) {
   const router = useRouter();
   const comm = calculateCommissionBreakdown(
     system.price_pkr,
@@ -29,8 +36,8 @@ export function SystemCheckoutView({ system, reviews }: SystemCheckoutViewProps)
     system.capacity_kw
   );
 
-  const [buyerName, setBuyerName] = useState("");
-  const [buyerPhone, setBuyerPhone] = useState("");
+  const [buyerName, setBuyerName] = useState(defaultBuyerName);
+  const [buyerPhone, setBuyerPhone] = useState(defaultBuyerPhone);
   const [karachiArea, setKarachiArea] = useState<string>(
     system.karachi_areas[0] ?? "DHA"
   );
@@ -39,11 +46,13 @@ export function SystemCheckoutView({ system, reviews }: SystemCheckoutViewProps)
   const [requirementsNotes, setRequirementsNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const handleOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     setError(null);
+    setFieldErrors({});
     try {
       const res = await fetch("/api/orders", {
         method: "POST",
@@ -61,7 +70,13 @@ export function SystemCheckoutView({ system, reviews }: SystemCheckoutViewProps)
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Could not place order.");
+        if (data.fields && typeof data.fields === "object") {
+          setFieldErrors(data.fields as Record<string, string>);
+          const details = Object.values(data.fields as Record<string, string>).join(" • ");
+          setError(details || data.error || "Could not place order.");
+        } else {
+          setError(data.error || "Could not place order.");
+        }
         return;
       }
       router.push(`/orders?created=${encodeURIComponent(data.order.order_code)}`);
@@ -263,8 +278,13 @@ export function SystemCheckoutView({ system, reviews }: SystemCheckoutViewProps)
                   placeholder="Ahsan Raza"
                   value={buyerName}
                   onChange={(e) => setBuyerName(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#F59E0B]"
+                  className={`w-full h-10 px-3 rounded-lg border text-sm focus:outline-none focus:border-[#F59E0B] ${
+                    fieldErrors.buyerName ? "border-[#DC2626]" : "border-[#E2E8F0]"
+                  }`}
                 />
+                {fieldErrors.buyerName && (
+                  <p className="text-[11px] text-[#DC2626] mt-1">{fieldErrors.buyerName}</p>
+                )}
               </div>
               <div>
                 <label className="block text-xs font-semibold text-[#0F172A] mb-1">
@@ -276,8 +296,13 @@ export function SystemCheckoutView({ system, reviews }: SystemCheckoutViewProps)
                   placeholder="0300-5192044"
                   value={buyerPhone}
                   onChange={(e) => setBuyerPhone(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#F59E0B]"
+                  className={`w-full h-10 px-3 rounded-lg border text-sm focus:outline-none focus:border-[#F59E0B] ${
+                    fieldErrors.buyerPhone ? "border-[#DC2626]" : "border-[#E2E8F0]"
+                  }`}
                 />
+                {fieldErrors.buyerPhone && (
+                  <p className="text-[11px] text-[#DC2626] mt-1">{fieldErrors.buyerPhone}</p>
+                )}
               </div>
             </div>
 
@@ -310,9 +335,14 @@ export function SystemCheckoutView({ system, reviews }: SystemCheckoutViewProps)
                   placeholder="House 42-B, Khayaban-e-Muhafiz, DHA Phase 6"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="w-full h-10 pl-9 pr-3 rounded-lg border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#F59E0B]"
+                  className={`w-full h-10 pl-9 pr-3 rounded-lg border text-sm focus:outline-none focus:border-[#F59E0B] ${
+                    fieldErrors.address ? "border-[#DC2626]" : "border-[#E2E8F0]"
+                  }`}
                 />
               </div>
+              {fieldErrors.address && (
+                <p className="text-[11px] text-[#DC2626] mt-1">{fieldErrors.address}</p>
+              )}
             </div>
 
             <div>

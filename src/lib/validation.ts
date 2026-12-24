@@ -67,12 +67,12 @@ export const proposalSchema = z.object({
 
 export const orderCreateSchema = z.object({
   systemId: z.number().int().positive(),
-  buyerName: z.string().trim().min(2),
-  buyerPhone: z.string().trim().min(10),
+  buyerName: z.string().trim().min(2, "Please enter your name (at least 2 characters)"),
+  buyerPhone: z.string().trim().min(7, "Please enter a valid phone number (at least 7 digits)"),
   propertyType: z.enum(["residential", "commercial"]),
-  karachiArea: z.string().trim().min(2),
-  address: z.string().trim().min(5),
-  roofType: z.string().trim().min(2),
+  karachiArea: z.string().trim().min(2, "Please select a Karachi area"),
+  address: z.string().trim().min(3, "Please enter your installation address (at least 3 characters)"),
+  roofType: z.string().trim().min(2, "Please select your roof type"),
   requirementsNotes: z.string().trim().default(""),
   visitDate: z.string().trim().optional(),
 });

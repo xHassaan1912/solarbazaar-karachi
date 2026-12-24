@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getSellerWithDetails, getSystemById } from "@/lib/db/repositories";
 import { parsePositiveIntId, sanitizePublicSystem } from "@/lib/api-helpers";
+import { getCurrentUser } from "@/lib/auth-server";
 import { SystemCheckoutView } from "@/features/orders";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,10 @@ export default async function SystemDetailPage({
   const id = parsePositiveIntId(rawId);
   if (!id) notFound();
 
-  const system = await getSystemById(id);
+  const [system, currentUser] = await Promise.all([
+    getSystemById(id),
+    getCurrentUser(),
+  ]);
   if (!system) notFound();
 
   const sellerDetails = await getSellerWithDetails(system.seller_id);
@@ -22,6 +26,8 @@ export default async function SystemDetailPage({
     <SystemCheckoutView
       system={sanitizePublicSystem(system)}
       reviews={sellerDetails?.reviews ?? []}
+      defaultBuyerName={currentUser?.full_name ?? ""}
+      defaultBuyerPhone={currentUser?.phone ?? ""}
     />
   );
 }

@@ -69,3 +69,4 @@ C:\hackathon\
    - **GREEN (Build the feature):** Implement the minimal, clean code required to make the failing test pass.
    - **VERIFY & FIX (After every feature):** Run `npm test` and `npm run typecheck` immediately after completing each feature. If any test or check fails, diagnose and fix the issue before moving to the next feature.
 9. **Verification:** Always run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` before claiming completion.
+10. **UI Verify Visual Testing:** Before changing any component, page, or styles, read the making-ui-changes skill and follow it - reuse before you create, add/update the story or capture in the same change, check the blast radius on shared components, and prove the change with a visual test.

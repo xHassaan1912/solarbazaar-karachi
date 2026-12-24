@@ -5,6 +5,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+    exclude: ["src/**/*.visual.test.ts", "src/**/*.visual.test.tsx"],
   },
   resolve: {
     alias: {

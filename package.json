@@ -9,6 +9,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:visual": "vitest run --config vitest.visual.config.ts",
     "db:setup": "tsx src/lib/db/setup.ts"
   },
   "dependencies": {
@@ -24,12 +25,17 @@
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.6",
     "@types/react-dom": "^19.1.5",
+    "@uiverify/vitest": "^1.8.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "@vitest/browser-playwright": "^4.1.12",
     "dotenv": "^16.5.0",
     "eslint": "^9.28.0",
     "eslint-config-next": "^15.3.3",
+    "playwright": "^1.66.1",
     "tailwindcss": "^4.1.8",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3",
-    "vitest": "^3.1.4"
+    "vitest": "^4.1.12",
+    "vitest-browser-react": "^2.3.0"
   }
 }

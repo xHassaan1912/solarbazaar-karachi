@@ -16,6 +16,9 @@ build/
 # Neon local pointer
 .neon/
 
+# UI Verify capture archive
+uiverify-archive/
+
 # Logs & misc
 npm-debug.log*
 *.tsbuildinfo

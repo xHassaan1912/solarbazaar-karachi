@@ -113,6 +113,7 @@ export type EscrowStatus =
 export type MilestoneAction =
   | "schedule_visit"
   | "verify_hardware"
+  | "complete_installation"
   | "confirm_handover";
 
 export interface MilestoneTransitionInput {
@@ -136,6 +137,9 @@ export function evaluateMilestoneTransition(input: MilestoneTransitionInput): {
   }
 
   if (input.action === "schedule_visit") {
+    if (input.currentStatus !== "escrow_funded") {
+      throw new Error("Step 2 (CNIC Technician Visit) can only be scheduled after Step 1 (Escrow Funded).");
+    }
     if (!input.technicianName?.trim() || !input.technicianCnicLast4?.trim() || !input.visitDate?.trim()) {
       throw new Error("Technician name, CNIC last 4 digits, and visit date are required.");
     }
@@ -147,17 +151,36 @@ export function evaluateMilestoneTransition(input: MilestoneTransitionInput): {
   }
 
   if (input.action === "verify_hardware") {
+    if (input.currentStatus !== "site_visit_scheduled") {
+      throw new Error("Step 3 (Hardware Serial Verification) requires Step 2 (CNIC Technician Visit) to be completed first.");
+    }
     if (!input.panelSerialNo?.trim() || !input.inverterSerialNo?.trim()) {
       throw new Error("Panel and inverter serial numbers are required to release Milestone 1.");
     }
     return {
-      nextStatus: "inspection_pending",
+      nextStatus: "hardware_verified",
       nextEscrowStatus: "milestone_1_released",
       releaseFraction: 0.5,
     };
   }
 
+  if (input.action === "complete_installation") {
+    if (input.currentStatus !== "hardware_verified") {
+      throw new Error("Step 4 (Complete Installation) requires Step 3 (Hardware Serial Verification) first.");
+    }
+    return {
+      nextStatus: "inspection_pending",
+      nextEscrowStatus: input.currentEscrowStatus,
+      releaseFraction: 0.5,
+    };
+  }
+
   if (input.action === "confirm_handover") {
+    if (input.currentStatus !== "inspection_pending") {
+      throw new Error(
+        "Step 5 (Confirm Handover) is only available after Steps 1-4 (CNIC visit, serial verification, and installation) are complete."
+      );
+    }
     return {
       nextStatus: "completed",
       nextEscrowStatus: "released",

@@ -4,7 +4,12 @@ import { advanceOrderMilestone } from "@/lib/db/repositories";
 import { formatZodError, handleApiError, parsePositiveIntId } from "@/lib/api-helpers";
 
 const milestonePatchSchema = z.object({
-  action: z.enum(["schedule_visit", "verify_hardware", "confirm_handover"]),
+  action: z.enum([
+    "schedule_visit",
+    "verify_hardware",
+    "complete_installation",
+    "confirm_handover",
+  ]),
   visitDate: z.string().trim().optional(),
   technicianName: z.string().trim().optional(),
   technicianCnicLast4: z.string().trim().optional(),

@@ -14,8 +14,10 @@ import {
 import type { OrderWithDetails } from "@/lib/db/repositories";
 import { formatPkr } from "@/lib/format";
 import {
+  canBuyerConfirmHandover,
   computeRemainingEscrowPkr,
   getMilestoneStepIndex,
+  getNextMilestoneGuidance,
 } from "@/features/orders/milestones";
 
 interface OrdersTrackerViewProps {
@@ -172,7 +174,10 @@ export function OrdersTrackerView({
     );
   }
 
-  const activeStep = getMilestoneStepIndex(order.status);
+  const completedStep = getMilestoneStepIndex(order.status);
+  const nextActiveStep = order.status === "completed" ? 6 : completedStep + 1;
+  const canConfirm = canBuyerConfirmHandover(order.status, order.escrow_status);
+  const nextStepHint = getNextMilestoneGuidance(order.status);
   const remainingEscrow = computeRemainingEscrowPkr(
     order.buyer_total_pkr,
     order.escrow_released_pkr,
@@ -305,13 +310,16 @@ export function OrdersTrackerView({
 
       {/* 5-Step Horizontal Milestone Stepper */}
       <section className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-        <h2 className="text-sm font-bold text-[#0F172A] mb-4">
-          Escrow &amp; Installation Milestones
-        </h2>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <h2 className="text-sm font-bold text-[#0F172A]">
+            Escrow &amp; Installation Milestones ({Math.min(completedStep, 5)} / 5 Completed)
+          </h2>
+          <span className="text-xs font-medium text-[#475569]">{nextStepHint}</span>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {steps.map((s) => {
-            const done = s.num < activeStep || isCompleted;
-            const current = s.num === activeStep && !isCompleted;
+            const done = s.num <= completedStep || isCompleted;
+            const current = s.num === nextActiveStep && !isCompleted && !isFrozen;
             return (
               <div
                 key={s.num}
@@ -472,12 +480,19 @@ export function OrdersTrackerView({
           {!isCompleted && !isFrozen && order.escrow_status !== "refunded" && (
             <button
               type="button"
-              disabled={busyAction}
+              disabled={busyAction || !canConfirm}
+              title={
+                canConfirm
+                  ? "Confirm working installation and release final 50%"
+                  : nextStepHint
+              }
               onClick={handleConfirmHandover}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#006C4A] hover:bg-[#005137] disabled:opacity-60 text-white font-semibold text-sm transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#006C4A] hover:bg-[#005137] disabled:bg-[#CBD5E1] disabled:text-[#475569] disabled:cursor-not-allowed text-white font-semibold text-sm transition-colors cursor-pointer"
             >
               <CheckCircle2 className="w-4 h-4" />
-              Confirm Handover &amp; Release Final Payment
+              {canConfirm
+                ? "Confirm Handover & Release Final Payment"
+                : "Confirm Handover (Unlocks at Step 5)"}
             </button>
           )}
           <button

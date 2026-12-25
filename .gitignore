@@ -16,8 +16,12 @@ build/
 # Neon local pointer
 .neon/
 
-# UI Verify capture archive
+# UI Verify capture archive & Vitest attachments
 uiverify-archive/
+.vitest-attachments/
+
+# Vercel
+.vercel
 
 # Logs & misc
 npm-debug.log*

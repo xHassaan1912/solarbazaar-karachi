@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Managed Order &amp; Escrow (Mobile) — SolarBazaar Karachi</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'solar-amber': '#F59E0B',
+        'solar-amber-hover': '#D97706',
+        'on-solar-amber': '#0F172A',
+        'emerald-trust': '#059669',
+        'slate-border': '#E2E8F0',
+        'light-primary': '#F59E0B',
+        'light-on-primary': '#0F172A',
+        'light-primary-container': '#FFEEDE',
+        'light-on-primary-container': '#472A00',
+        'light-secondary': '#006C4A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#ECFDF5',
+        'light-on-secondary-container': '#005137',
+        'light-surface': '#F8FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#94A3B8',
+        'light-outline-variant': '#E2E8F0',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#93000B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Top Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
+        <a href="../marketplace-mobile/MarketplaceMobile.html" class="flex items-center gap-gutter-xs shrink-0">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">wb_sunny</span>
+          </span>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">SolarBazaar</span>
+        </a>
+        <span data-design-text-token="mono-md" class="font-mono text-mono-md px-2 py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant">#SK-2026-1042</span>
+      </div>
+    </header>
+
+    <main class="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-lg">
+
+      <!-- Order Summary -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md shadow-sm flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container">Escrow Protected</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">Held: PKR 745,500</span>
+        </div>
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-light-on-surface">
+          10kW Hybrid — DHA Phase 6
+        </h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+          Installer: SunBridge Energy Karachi (AEDB C1)
+        </p>
+      </section>
+
+      <!-- Vertical Milestone Stepper for Mobile -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Escrow Milestones</h2>
+        <ol class="flex flex-col gap-gutter-xs">
+          <li class="flex items-center justify-between p-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container">
+            <span data-design-text-token="label-md" class="font-label text-label-md">1. Escrow Funded</span>
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          </li>
+          <li class="flex items-center justify-between p-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container">
+            <span data-design-text-token="label-md" class="font-label text-label-md">2. CNIC Visit (****-4821)</span>
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          </li>
+          <li class="flex items-center justify-between p-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container">
+            <span data-design-text-token="label-md" class="font-label text-label-md">3. Serials Verified (50% Paid)</span>
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          </li>
+          <li class="flex items-center justify-between p-gutter-sm rounded bg-light-primary-container text-light-on-primary-container border border-light-primary">
+            <span data-design-text-token="label-md" class="font-label text-label-md">4. Installation In Progress</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">engineering</span>
+          </li>
+          <li class="flex items-center justify-between p-gutter-sm rounded bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant">
+            <span data-design-text-token="label-md" class="font-label text-label-md">5. Handover &amp; Final Release</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Verified Home Visit & Anti-Fake Gear -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Verified Technician &amp; Serials</h2>
+        <div class="p-gutter-sm rounded bg-light-surface-container-low flex items-center justify-between">
+          <div>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Kamran Siddiqui</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">24 Dec 2026, 11:00 AM</p>
+          </div>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface">****-4821</span>
+        </div>
+        <div class="p-gutter-sm rounded border border-light-outline-variant flex items-center justify-between">
+          <div>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Inverex Nitrox 10kW</p>
+            <p data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant">INV-NX10K-26-884102</p>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-light-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+        </div>
+      </section>
+
+      <!-- Actions -->
+      <section class="flex flex-col gap-gutter-sm">
+        <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center gap-gutter-xs bg-light-secondary text-light-on-secondary px-gutter-md py-gutter-sm rounded font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">task_alt</span>
+          <span data-design-text-token="label-md">Confirm Handover &amp; Release Payment</span>
+        </button>
+
+        <button type="button" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" class="w-full inline-flex items-center justify-center gap-gutter-xs bg-light-surface-container-lowest text-light-error border border-light-error px-gutter-md py-gutter-sm rounded font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">gavel</span>
+          <span data-design-text-token="label-md">Report Mismanagement / Freeze Escrow</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav aria-label="Mobile navigation" class="fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant h-16 grid grid-cols-4">
+      <a href="../marketplace-mobile/MarketplaceMobile.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">storefront</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Market</span>
+      </a>
+      <a href="../requirements-mobile/RequirementsMobile.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">post_add</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Post Req</span>
+      </a>
+      <a href="../order-escrow-mobile/OrderEscrowMobile.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface">
+        <span class="material-symbols-outlined text-title-md text-solar-amber" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified_user</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Escrow</span>
+      </a>
+      <a href="../system-detail-mobile/SystemDetailMobile.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">solar_power</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">10kW</span>
+      </a>
+    </nav>
+
+  </div>
+
+
+</body></html>
